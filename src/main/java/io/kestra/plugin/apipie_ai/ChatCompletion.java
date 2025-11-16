@@ -41,8 +41,8 @@ public class ChatCompletion extends Task implements RunnableTask<ChatCompletion.
     private Property<String> apiKey;
 
     @Schema(
-        title = "Filter used for finding models",
-        description = "The filter is appended to the default model url. If left blank, all unique id models will be returned."
+        title = "Language Model to use",
+        description = "Language Model to use."
     )
     @NotNull
     private Property<String> model;
@@ -52,31 +52,20 @@ public class ChatCompletion extends Task implements RunnableTask<ChatCompletion.
 
     private Property<String> instruction;
 
-    @Min(1)
     private Property<Integer> maxTokens;
 
-    @Min(0)
-    @Max(2)
     private Property<Float> temperature;
 
     private Property<String> seed;
 
-    @Min(0)
     private Property<Float> topP;
 
-    @Min(0)
     private Property<Integer> topK;
 
-    @Min(-2)
-    @Max(2)
     private Property<Float> frequencyPenalty;
 
-    @Min(-2)
-    @Max(2)
     private Property<Float> presencePenalty;
 
-    @Min(0)
-    @Max(2)
     private Property<Float> repetitionPenalty;
 
     private Enums.ReasoningEffort reasoningEffort;
