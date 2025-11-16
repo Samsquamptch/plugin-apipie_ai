@@ -8,6 +8,7 @@ import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.RunnableTask;
 import io.kestra.core.models.tasks.Task;
 import io.kestra.core.runners.RunContext;
+import io.kestra.plugin.apipie_ai.Utils.HttpUtils;
 import io.kestra.plugin.core.http.Request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -64,7 +65,6 @@ public class ChatWebSearch extends Task implements RunnableTask<ChatWebSearch.Ou
 
     @Override
     public ChatWebSearch.Output run(RunContext runContext) throws Exception {
-        String apiUrl = "https://apipie.ai/v1/chat/completions";
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
@@ -93,15 +93,10 @@ public class ChatWebSearch extends Task implements RunnableTask<ChatWebSearch.Ou
         if (language != null) { root.put("search_lang", String.valueOf(language)); }
 
         String jsonBody = mapper.writeValueAsString(root);
-
-        Property<Map<CharSequence, CharSequence>> headers = Property.ofValue(Map.of(
-            "Content-Type", "application/json",
-            "Accept", "application/json",
-            "Authorization", "Bearer " + String.valueOf(apiKey)
-        ));
+        Property<Map<CharSequence, CharSequence>> headers = HttpUtils.formatHeader(String.valueOf(apiKey));
 
         io.kestra.plugin.core.http.Request request = io.kestra.plugin.core.http.Request.builder()
-            .uri(Property.ofValue(apiUrl))
+            .uri(Property.ofValue("https://apipie.ai/v1/chat/completions"))
             .method(Property.ofValue("POST"))
             .body(Property.ofValue(jsonBody))
             .headers(headers)

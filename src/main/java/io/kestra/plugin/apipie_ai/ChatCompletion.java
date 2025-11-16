@@ -6,11 +6,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.kestra.core.models.annotations.Plugin;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.RunnableTask;
-import io.kestra.core.models.tasks.Task;
 import io.kestra.core.runners.RunContext;
+import io.kestra.plugin.apipie_ai.Utils.HttpUtils;
 import io.kestra.plugin.core.http.Request;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -33,20 +32,7 @@ import java.util.Map;
         )
     }
 )
-public class ChatCompletion extends Task implements RunnableTask<ChatCompletion.Output> {
-
-    @NotNull
-    private Property<String> apiKey;
-
-    @Schema(
-        title = "Language Model to use",
-        description = "Language Model to use."
-    )
-    @NotNull
-    private Property<String> model;
-
-    @NotNull
-    private Property<String> input;
+public class ChatCompletion extends AbstractModelTask implements RunnableTask<ChatCompletion.Output> {
 
     private Property<String> instruction;
 
@@ -70,7 +56,6 @@ public class ChatCompletion extends Task implements RunnableTask<ChatCompletion.
 
     @Override
     public ChatCompletion.Output run(RunContext runContext) throws Exception {
-        String apiUrl = "https://apipie.ai/v1/chat/completions";
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
@@ -100,15 +85,10 @@ public class ChatCompletion extends Task implements RunnableTask<ChatCompletion.
         if (reasoningEffort != null) { root.put("reasoning_effort", String.valueOf(reasoningEffort)); }
 
         String jsonBody = mapper.writeValueAsString(root);
-
-        Property<Map<CharSequence, CharSequence>> headers = Property.ofValue(Map.of(
-            "Content-Type", "application/json",
-            "Accept", "application/json",
-            "Authorization", "Bearer " + String.valueOf(apiKey)
-        ));
+        Property<Map<CharSequence, CharSequence>> headers = HttpUtils.formatHeader(String.valueOf(apiKey));
 
         io.kestra.plugin.core.http.Request request = io.kestra.plugin.core.http.Request.builder()
-            .uri(Property.ofValue(apiUrl))
+            .uri(Property.ofValue("https://apipie.ai/v1/chat/completions"))
             .method(Property.ofValue("POST"))
             .body(Property.ofValue(jsonBody))
             .headers(headers)
