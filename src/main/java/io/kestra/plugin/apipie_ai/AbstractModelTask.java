@@ -1,6 +1,7 @@
 package io.kestra.plugin.apipie_ai;
 
 import io.kestra.core.models.property.Property;
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -13,7 +14,8 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode
 @Getter
 @NoArgsConstructor
-public class AbstractModelTask extends AbstractBaseTask {
+@Hidden
+public abstract class AbstractModelTask extends AbstractBaseTask {
 
     @NotNull
     protected Property<String> model;
