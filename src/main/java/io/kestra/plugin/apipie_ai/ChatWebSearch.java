@@ -15,7 +15,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import java.util.List;
 import java.util.Map;
 
 @SuperBuilder
@@ -36,20 +35,7 @@ import java.util.Map;
     }
 )
 
-public class ChatWebSearch extends Task implements RunnableTask<ChatWebSearch.Output> {
-
-    @NotNull
-    private Property<String> apiKey;
-
-    @Schema(
-        title = "Language Model to use",
-        description = "Language Model to use."
-    )
-    @NotNull
-    private Property<String> model;
-
-    @NotNull
-    private Property<String> input;
+public class ChatWebSearch extends AbstractModelTask implements RunnableTask<ChatWebSearch.Output> {
 
     private Property<String> instruction;
 

@@ -1,5 +1,6 @@
 package io.kestra.plugin.apipie_ai;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.kestra.core.models.annotations.Plugin;
 import io.kestra.core.models.property.Property;
@@ -12,6 +13,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.util.*;
+import java.util.stream.StreamSupport;
 
 
 @SuperBuilder
@@ -51,11 +53,10 @@ public class ListChatModels extends Task implements RunnableTask<ListChatModels.
         ObjectMapper mapper = new ObjectMapper();
         String bodyString = response.getBody().toString();
 
-        Map<String, Object> bodyMap = mapper.readValue(bodyString, Map.class);
-        List<Map<String, Object>> data = (List<Map<String, Object>>) bodyMap.get("data");
+        JsonNode root = mapper.readTree(bodyString);
 
-        List<String> uniqueIds = data.stream()
-            .map(m -> (String) m.get("id"))
+        List<String> uniqueIds = StreamSupport.stream(root.get("data").spliterator(), false)
+            .map(n -> n.get("id").asText())
             .distinct()
             .sorted(String::compareToIgnoreCase)
             .toList();
