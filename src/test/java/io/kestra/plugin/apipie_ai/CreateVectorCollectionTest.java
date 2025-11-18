@@ -4,6 +4,7 @@ import io.kestra.core.junit.annotations.KestraTest;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.runners.RunContext;
 import io.kestra.core.runners.RunContextFactory;
+import io.kestra.plugin.apipie_ai.vectors.CreateVectorCollection;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class CreateVectorCollectionTest {
 
         CreateVectorCollection task = CreateVectorCollection.builder()
             .collectionName(Property.ofValue("my-cool-collection"))
-            .dimension(Property.ofValue(1024))
+            .dimension(Property.ofValue(1536))
             .vectorProvider(Property.ofValue("pinecone"))
             .apiKey(Property.ofValue(API_KEY))
             .build();

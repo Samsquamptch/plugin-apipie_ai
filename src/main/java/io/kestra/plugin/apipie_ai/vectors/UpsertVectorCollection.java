@@ -1,12 +1,12 @@
-package io.kestra.plugin.apipie_ai;
+package io.kestra.plugin.apipie_ai.vectors;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.kestra.core.models.annotations.Plugin;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.RunnableTask;
 import io.kestra.core.runners.RunContext;
-import io.kestra.plugin.apipie_ai.base.AbstractBaseTask;
 import io.kestra.plugin.apipie_ai.base.AbstractVectorTask;
 import io.kestra.plugin.apipie_ai.utils.HttpUtils;
 import io.kestra.plugin.core.http.Request;
@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.List;
 import java.util.Map;
 
 @SuperBuilder
@@ -34,37 +35,47 @@ import java.util.Map;
         )
     }
 )
-public class CreateVectorCollection extends AbstractVectorTask implements RunnableTask<CreateVectorCollection.Output> {
+public class UpsertVectorCollection extends AbstractVectorTask implements RunnableTask<UpsertVectorCollection.Output> {
 
     @NotBlank
-    private Property<Integer> dimension;
+    private Property<String> vectorId;
 
     @NotBlank
-    private Property<String> vectorProvider;
+    private Property<List<Double>> embedding;
+
+    private Property<String> metaTag;
+
+    private Property<String> data;
 
     @Override
-    public CreateVectorCollection.Output run(RunContext runContext) throws Exception {
+    public UpsertVectorCollection.Output run(RunContext runContext) throws Exception {
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
 
         root.put("collection_name", String.valueOf(collectionName));
-        root.put("dimension", String.valueOf(dimension));
-        root.put("vector_provider", String.valueOf(vectorProvider));
+        root.put("vector_id", String.valueOf(vectorId));
+        root.put("metatag", String.valueOf(metaTag));
+        root.put("data", String.valueOf(data));
+
+        List<Double> rendered = runContext.render(embedding).asList(Double.class);
+
+        ArrayNode idArray = root.putArray("embedding");
+        rendered.forEach(idArray::add);
 
         String jsonBody = mapper.writeValueAsString(root);
         Property<Map<CharSequence, CharSequence>> headers = HttpUtils.formatHeader(String.valueOf(apiKey));
 
-        io.kestra.plugin.core.http.Request request = io.kestra.plugin.core.http.Request.builder()
-            .uri(Property.ofValue("https://apipie.ai/vectors"))
-            .method(Property.ofValue("POST"))
+        Request request = Request.builder()
+            .uri(Property.ofValue("https://apipie.ai/vectors/upsert"))
+            .method(Property.ofValue("PUT"))
             .body(Property.ofValue(jsonBody))
             .headers(headers)
             .build();
 
         Request.Output response = request.run(runContext);
 
-        return CreateVectorCollection.Output.builder()
+        return UpsertVectorCollection.Output.builder()
             .responseCode(response.getCode())
             .data(response.getBody().toString())
             .build();
