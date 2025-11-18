@@ -1,4 +1,4 @@
-package io.kestra.plugin.apipie_ai.Utils;
+package io.kestra.plugin.apipie_ai.utils;
 
 import io.kestra.core.models.property.Property;
 import lombok.NoArgsConstructor;
