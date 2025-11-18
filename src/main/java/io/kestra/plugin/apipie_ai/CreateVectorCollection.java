@@ -7,6 +7,7 @@ import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.RunnableTask;
 import io.kestra.core.runners.RunContext;
 import io.kestra.plugin.apipie_ai.base.AbstractBaseTask;
+import io.kestra.plugin.apipie_ai.base.AbstractVectorTask;
 import io.kestra.plugin.apipie_ai.utils.HttpUtils;
 import io.kestra.plugin.core.http.Request;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,10 +34,7 @@ import java.util.Map;
         )
     }
 )
-public class CreateVectorCollection extends AbstractBaseTask implements RunnableTask<CreateVectorCollection.Output> {
-
-    @NotBlank
-    private Property<String> collectionName;
+public class CreateVectorCollection extends AbstractVectorTask implements RunnableTask<CreateVectorCollection.Output> {
 
     @NotBlank
     private Property<Integer> dimension;
@@ -49,6 +47,10 @@ public class CreateVectorCollection extends AbstractBaseTask implements Runnable
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
+
+        root.put("collection_name", String.valueOf(collectionName));
+        root.put("dimension", String.valueOf(dimension));
+        root.put("vector_provider", String.valueOf(vectorProvider));
 
         String jsonBody = mapper.writeValueAsString(root);
         Property<Map<CharSequence, CharSequence>> headers = HttpUtils.formatHeader(String.valueOf(apiKey));

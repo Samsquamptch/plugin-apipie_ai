@@ -27,7 +27,7 @@ class CreateVectorCollectionTest {
         String API_KEY = System.getenv("API_KEY");
 
         CreateVectorCollection task = CreateVectorCollection.builder()
-            .collectionName(Property.ofValue("text-embedding-3-small"))
+            .collectionName(Property.ofValue("my-cool-collection"))
             .dimension(Property.ofValue(1024))
             .vectorProvider(Property.ofValue("pinecone"))
             .apiKey(Property.ofValue(API_KEY))
