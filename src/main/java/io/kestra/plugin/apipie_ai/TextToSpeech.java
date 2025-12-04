@@ -74,9 +74,9 @@ public class TextToSpeech extends AbstractModelTask implements RunnableTask<Text
         if (style != null) { addSettings.put("style", String.valueOf(style)); }
         if (speakerBoost != null) { addSettings.put("use_speaker_boost", String.valueOf(speakerBoost)); }
 
-        if (responseFormat != null) { addSettings.put("response_format", String.valueOf(responseFormat)); }
-        if (speed != null) { addSettings.put("speed", String.valueOf(speed)); }
-        if (stream != null) { addSettings.put("stream", String.valueOf(stream)); }
+        if (responseFormat != null) { root.put("response_format", String.valueOf(responseFormat)); }
+        if (speed != null) { root.put("speed", String.valueOf(speed)); }
+        if (stream != null) { root.put("stream", String.valueOf(stream)); }
 
         String jsonBody = mapper.writeValueAsString(root);
         Property<Map<CharSequence, CharSequence>> headers = HttpUtils.formatHeader(String.valueOf(apiKey));
